@@ -1,5 +1,6 @@
 import { CONTENT } from './index';
 import { PROFILE_VERSION, PlayerProfile, type Character, type GearInstance } from './schema';
+import { newUuid } from './uuid';
 
 export function createCharacter(name: string, classId: string): { character: Character; gear: GearInstance[] } {
   const cls = CONTENT.classes.get(classId);
@@ -7,7 +8,7 @@ export function createCharacter(name: string, classId: string): { character: Cha
   const weaponDef = CONTENT.items.get(cls.startingWeaponId);
   if (weaponDef?.type !== 'weapon') throw new Error(`${classId} has no valid starting weapon`);
   const weapon: GearInstance = {
-    uid: crypto.randomUUID(),
+    uid: newUuid(),
     itemId: weaponDef.id,
     refine: 0,
     cards: Array<string | null>(weaponDef.cardSlots).fill(null),
@@ -16,7 +17,7 @@ export function createCharacter(name: string, classId: string): { character: Cha
   return {
     gear: [weapon],
     character: {
-      id: crypto.randomUUID(),
+      id: newUuid(),
       name,
       classId,
       ascendancyId: null,
@@ -38,7 +39,7 @@ export function createProfile(displayName: string, classId: string): PlayerProfi
   const { character, gear } = createCharacter(displayName, classId);
   return PlayerProfile.parse({
     version: PROFILE_VERSION,
-    playerId: crypto.randomUUID(),
+    playerId: newUuid(),
     displayName,
     characters: [character],
     activeCharacterId: character.id,

@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* A phone held sideways. */
+@custom-variant short (@media (max-height: 500px));
+
 @theme {
   --font-display: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --font-sans: 'Segoe UI', system-ui, sans-serif;
@@ -17,6 +20,7 @@ html,
 body,
 #root {
   height: 100%;
+  overscroll-behavior: none;
 }
 body {
   margin: 0;

@@ -150,6 +150,18 @@ describe('client over a slow, jittery link', () => {
   });
 });
 
+describe('a plain http page, such as a phone on Wi-Fi', () => {
+  it('can still make a character', () => {
+    const real = crypto.randomUUID;
+    Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true });
+    try {
+      expect(createProfile('Phone', 'mage').playerId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    } finally {
+      Object.defineProperty(crypto, 'randomUUID', { value: real, configurable: true });
+    }
+  });
+});
+
 describe('save files', () => {
   it('survive an export and import, and reject other files', () => {
     const profile = createProfile('Don', 'acolyte');

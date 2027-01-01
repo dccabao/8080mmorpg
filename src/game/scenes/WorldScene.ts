@@ -11,6 +11,9 @@ import { depthOf, screenToTileDirection, toScreen, toTile } from '../iso';
 
 const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 1.6;
+/** Phones start further out, so the camp still fits on a small screen. */
+const SMALL_SCREEN = 500;
+const SMALL_ZOOM = 0.7;
 const NUMBER_STYLE = { fontFamily: 'Georgia, serif', fontSize: '24px', fontStyle: 'bold', color: '#fff6dc', stroke: '#5b2c1c', strokeThickness: 5 };
 
 type MoveKey = 'up' | 'down' | 'left' | 'right';
@@ -37,6 +40,7 @@ export class WorldScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('#2b3d33');
+    if (Math.min(this.scale.width, this.scale.height) < SMALL_SCREEN) this.cameras.main.setZoom(SMALL_ZOOM);
     this.marker = this.add.ellipse(0, 0, 36, 18).setStrokeStyle(3, 0xfff3c4, 0.9).setVisible(false).setDepth(0);
     const keyboard = this.input.keyboard;
     if (keyboard) {

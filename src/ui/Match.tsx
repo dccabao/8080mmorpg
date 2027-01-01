@@ -10,7 +10,7 @@ export default function Match() {
   }, []);
   return (
     <div className="relative h-full">
-      <div ref={holder} className="absolute inset-0" />
+      <div ref={holder} className="absolute inset-0 touch-none" />
       <Hud />
     </div>
   );
