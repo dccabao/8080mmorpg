@@ -47,7 +47,8 @@ Rooms of 4 by code, movement with prediction, auto-attack on the camp dummies, r
 - `sim/loadout.ts` holds stand-in damage and max HP. Phase 3 replaces it with derived stats.
 - Raise PROTOCOL in `net/codec.ts` when messages or content tables change.
 - After editing files, restart `npm run dev` before driving the page from a script that imports `/src/...`, or the script gets a second copy of each module.
-- No TURN server is set up, so two players behind strict networks may fail to connect. `api/turn.ts` is the planned fix if that happens.
+- No working relay (TURN) is set up: PeerJS's built-in ones did not answer on 2027-01-01. Two players behind strict networks may fail to connect. `api/turn.ts` is the planned fix if that happens.
+- Hosting: Vercel's free plan, imported from GitHub, with the default Vite settings. Every push to `main` then publishes a new version, so push between play sessions.
 
 ## Folder structure
 P1 to P4 mark the phase that creates each part. P1 and P2 exist, except api/turn.ts.
