@@ -80,6 +80,8 @@ export const MapDef = z.object({
     z.object({ id: Id, kind: z.enum(['merchant', 'gachaAltar', 'partyBoard', 'jobMaster']), at: Vec2 }),
   ),
   zones: z.array(ZoneDef).min(1),
+  /** Monsters that stand still at a fixed spot, such as the camp's training dummies. */
+  fixtures: z.array(z.object({ monsterId: Id, at: Vec2 })).default([]),
   tilesetKey: z.string(),
   musicKey: z.string(),
 });

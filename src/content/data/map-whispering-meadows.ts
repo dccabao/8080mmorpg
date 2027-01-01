@@ -11,6 +11,11 @@ export const whisperingMeadows: z.input<typeof MapDef> = {
     { id: 'party-board', kind: 'partyBoard', at: { x: 18, y: 84 } },
     { id: 'job-master', kind: 'jobMaster', at: { x: 6, y: 88 } },
   ],
+  fixtures: [
+    { monsterId: 'training-dummy', at: { x: 18, y: 78 } },
+    { monsterId: 'training-dummy', at: { x: 20.5, y: 79.5 } },
+    { monsterId: 'training-dummy', at: { x: 21, y: 76.5 } },
+  ],
   zones: [
     { id: 'camp', name: "Wanderers' Camp", kind: 'safe', area: { x: 0, y: 72, w: 24, h: 24 } },
     { id: 'dewgrass', name: 'Dewgrass Fields', kind: 'field', area: { x: 24, y: 60, w: 36, h: 36 }, levels: [1, 4], killsPerWave: 20, spawns: [{ monsterId: 'puffling', maxAlive: 14, respawnSec: 5 }, { monsterId: 'sproutkin', maxAlive: 8, respawnSec: 7 }] },

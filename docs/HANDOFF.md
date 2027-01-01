@@ -5,7 +5,7 @@ Read this first, then `src/content/schema/`. Those files are the source of truth
 ## Product
 Browser 2.5D isometric co-op action RPG for 4 friends. Ragnarok-style stats, cards and job change; storybook look; roguelike blessings; gacha paid only with in-game drops. One map. Target cost: $0 a month.
 
-Phases: 1 schemas (done), 2 rooms, movement and basic auto-attack, 3 combat, enemies, juice and loot, 4 classes, ascendancy, drafts and gacha. Build one phase only, then stop.
+Phases: 1 schemas (done), 2 rooms, movement and basic auto-attack (done), 3 combat, enemies, juice and loot, 4 classes, ascendancy, drafts and gacha. Build one phase only, then stop.
 
 ## Decisions
 - Phaser 4.3, React 19, Tailwind 4, Zustand, Zod 4, Vite 8, TypeScript 7, Vitest 5. Versions are pinned in package.json. The phaser package ships its own guides in `node_modules/phaser/skills/`; read those, since most examples online are for Phaser 3.
@@ -33,18 +33,24 @@ Phases: 1 schemas (done), 2 rooms, movement and basic auto-attack, 3 combat, ene
 - Every number in `src/content/data/` is untested in play.
 
 ## Commands
-`npm install`, `npm run typecheck`, `npm test`. `npm run dev` starts working in Phase 2, when index.html and src/main.tsx exist.
+`npm install`, `npm run typecheck`, `npm test`. `npm run dev` serves the game on http://localhost:5173. `npm run build` writes the static site to `dist/`.
 
-## Phase 2 is done when
-1. Four browsers join one room by code, and a fifth is refused.
-2. Everyone sees everyone move smoothly in isometric view, with correct depth sorting.
-3. Clicking or standing near a target dummy auto-attacks at the weapon's range and speed.
-4. The match keeps running for guests while the host's tab is hidden.
-5. A guest who drops can rejoin; if the host leaves, guests see a clear message and keep their save.
-6. Players can export their save to a file and import it again.
+## Phase 2: done
+Rooms of 4 by code, movement with prediction, auto-attack on the camp dummies, rejoining, saves with export and import. Tested with four windowless Edge browsers on one PC, including a hidden host tab. Not tested yet: players on different networks, and other browsers.
+
+- `?player=2` in the address uses a second save, so one PC can run several players. In dev, the match screen has an "Add a test player" link.
+- Snapshots are complete, not changes only. They travel on a second, unordered channel, so a dropped one must lose nothing.
+- `src/net/host.ts` (HostRoom) owns seats and runs in the worker. `hostRelay.ts` carries its messages on the page. `src/app.ts` starts, joins, rejoins and ends matches.
+- The client sends one input per simulation step while moving, and the host applies one per tick. `stepMove` is shared by both, so anything that changes movement speed must reach both sides.
+- Clicking a target walks the client into range. The host only attacks while the player stands still.
+- Trees and rocks come from `sim/scenery.ts` by tile position. They block players. Nothing about them is sent.
+- `sim/loadout.ts` holds stand-in damage and max HP. Phase 3 replaces it with derived stats.
+- Raise PROTOCOL in `net/codec.ts` when messages or content tables change.
+- After editing files, restart `npm run dev` before driving the page from a script that imports `/src/...`, or the script gets a second copy of each module.
+- No TURN server is set up, so two players behind strict networks may fail to connect. `api/turn.ts` is the planned fix if that happens.
 
 ## Folder structure
-P1 to P4 mark the phase that creates each part.
+P1 to P4 mark the phase that creates each part. P1 and P2 exist, except api/turn.ts.
 
 ```
 whispering-meadows/
@@ -64,7 +70,7 @@ whispering-meadows/
 │  ├─ sim/                           pure TypeScript: no DOM, Phaser or network
 │  │  ├─ worker.ts               P2  runs the sim in a Web Worker on the host
 │  │  ├─ world.ts  rng.ts        P2  tick loop, entity list, seeded random
-│  │  ├─ movement.ts             P2
+│  │  ├─ movement.ts  scenery.ts P2
 │  │  ├─ combat/                 P3  derived stats, damage, statuses, effects
 │  │  ├─ ai/  spawner.ts         P3
 │  │  ├─ loot.ts                 P3
@@ -75,6 +81,8 @@ whispering-meadows/
 │  ├─ net/
 │  │  ├─ transport.ts            P2  interface: send, onMessage, onClose
 │  │  ├─ peerTransport.ts        P2  PeerJS
+│  │  ├─ hostRelay.ts            P2  page side of the worker
+│  │  ├─ interpolation.ts        P2  smooths other players
 │  │  ├─ loopback.ts             P2  host's own player, solo play, tests
 │  │  ├─ codec.ts                P2  compact snapshots
 │  │  └─ host.ts  client.ts      P2  join, input, interpolation, prediction
@@ -91,6 +99,7 @@ whispering-meadows/
 │  │  └─ gacha/  draft/  class/  P4  altar, blessings, ascendancy
 │  ├─ store/                     P2  Zustand: the one bridge between game and UI
 │  ├─ save/                      P2  IndexedDB, versions, export and import
+│  ├─ app.ts                     P2  host, join, rejoin, leave
 │  └─ main.tsx                   P2
 ├─ tests/
 │  └─ content.test.ts            P1  DONE: cross-checks all content

@@ -67,13 +67,18 @@ export type ClientMessage =
   | { t: 'socket'; uid: string; socket: number; cardId: string }
   | { t: 'spendStat'; stat: PrimaryStat }
   | { t: 'spendSkill'; skillId: string }
-  | { t: 'ascend'; ascendancyId: string };
+  | { t: 'ascend'; ascendancyId: string }
+  | { t: 'ping'; at: number }
+  | { t: 'leave' }; // gives up the seat at once instead of holding it for a rejoin
 
 export type HostMessage =
   | { t: 'welcome'; playerId: string; entityId: number; mapId: string; run: RunState }
   | { t: 'refused'; reason: 'full' | 'protocol' | 'badProfile' }
-  | { t: 'snapshot'; tick: number; ackSeq: number; changed: EntityState[]; removed: number[] }
+  | { t: 'snapshot'; tick: number; ackSeq: number; entities: EntityState[] } // always complete: late ones are dropped
   | { t: 'events'; tick: number; events: GameEvent[] }
   | { t: 'session'; session: PlayerSession }
   | { t: 'profile'; profile: PlayerProfile } // client writes this to its save
-  | { t: 'pullResult'; bannerId: string; itemIds: string[] };
+  | { t: 'pullResult'; bannerId: string; itemIds: string[] }
+  | { t: 'roster'; players: { entityId: number; name: string; classId: string; level: number; connected: boolean }[] }
+  | { t: 'pong'; at: number }
+  | { t: 'closed'; reason: 'hostLeft' | 'replaced' };
